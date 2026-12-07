@@ -147,7 +147,7 @@ void FCFS(vector<Process>& processList)
 
 				completed++;
 				isRunning = false;
-				if(completed < processes)
+				if(completed < processes && !processQueue.empty())
 				{
 					totalTime += 2;
 				}
@@ -158,8 +158,8 @@ void FCFS(vector<Process>& processList)
 		totalExecutiontime++;
 	}
 	double AverageTAT = totalTAT / processes;
-	cout << "Total Time: " << totalTime << "Time units" << endl;
-	cout << "Average Waiting Time: " << totalWT / processes << "Time units" << endl;
+	cout << "Total Time: " << totalTime << " Time units" << endl;
+	cout << "Average Waiting Time: " << (totalWT - 1) / processes << " Time units" << endl;
 	cout << "CPU Efficiency: " << (totalExecutiontime / totalTime)*100 << "%" << endl;
 	for (Process& process : processList)
 	{
