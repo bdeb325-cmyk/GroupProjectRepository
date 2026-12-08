@@ -159,7 +159,7 @@ void FCFS(vector<Process>& processList)
 	}
 	double AverageTAT = totalTAT / processes;
 	cout << "Total Time: " << totalTime << " Time units" << endl;
-	cout << "Average Waiting Time: " << (totalWT - 1) / processes << " Time units" << endl;
+	cout << "Average Waiting Time: " << (totalWT) / processes << " Time units" << endl;
 	cout << "CPU Efficiency: " << (totalExecutiontime / totalTime)*100 << "%" << endl;
 	for (Process& process : processList)
 	{
