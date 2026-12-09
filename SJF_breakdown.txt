@@ -1,0 +1,363 @@
+Shortest Job First (SJF) Breakdown
+==================================
+
+Source file: sfj2.cpp
+Input file: input.txt
+Scheduling type: Non-preemptive SJF
+Context-switch time: 2 time units
+
+
+1. PROCESS DATA
+---------------
+
+The Process structure stores:
+
+- pid: process ID
+- arrivalTime: time at which the process becomes ready
+- burstTime: CPU time required by the process
+- completionTime: time at which process execution finishes
+- turnaroundTime: total time from arrival to completion
+- waitingTime: time spent waiting for the CPU
+
+The input format is:
+
+<number-of-processes>
+<pid> <arrival-time> <burst-time>
+
+The input file contains 50 processes.
+
+
+2. LOADING THE INPUT
+--------------------
+
+loadProcesses(filename) opens input.txt and reads the number of processes
+from the first line.
+
+It then creates a vector with 50 Process objects. For each process, it reads:
+
+- process ID
+- arrival time
+- burst time
+
+The vector is returned to main(), and main() calls SJF(processes, 2).
+
+
+3. SJF SELECTION
+----------------
+
+The SJF() function maintains:
+
+- n: total number of processes
+- completed: number of finished processes
+- currentTime: current position in the simulated timeline
+- done: boolean array showing whether each process has finished
+
+The main loop continues until every process has been completed.
+
+Before selecting a process, the function considers only processes that satisfy:
+
+arrivalTime <= currentTime
+
+This means that a process is eligible only after it has arrived.
+
+Among eligible processes, the process with the smallest burstTime is selected.
+
+Example at time 0:
+
+Process | Arrival | Burst
+--------|---------|------
+1       | 0       | 80
+2       | 0       | 17
+
+Process 2 is selected because 17 is smaller than 80.
+
+If two processes have the same burst time, the process found first in the
+vector is selected. There is no separate tie-breaking rule in the code.
+
+
+4. NON-PREEMPTIVE BEHAVIOR
+--------------------------
+
+This implementation is non-preemptive SJF.
+
+Once a process starts, it runs for its entire burst time. A newly arriving
+process cannot interrupt it, even if the newly arrived process has a shorter
+burst time.
+
+Process 1 is a clear example. It has a burst time of 80 and arrives at time 0,
+but process 2, with a burst time of 17, is selected first. Process 1 must wait
+for process 2 and many later short jobs before it is selected.
+
+
+5. ADVANCING TIME
+-----------------
+
+After process i is selected, the code performs:
+
+currentTime += processes[i].burstTime
+
+For process 2:
+
+currentTime = 0
+burstTime = 17
+completionTime = 0 + 17 = 17
+
+For a process that has already arrived, execution advances in one continuous
+burst. The code does not simulate every individual instruction or time slice.
+
+
+6. CPU IDLE TIME
+----------------
+
+If no process has arrived at the current time, the function performs:
+
+currentTime++
+
+This is repeated until at least one process becomes eligible.
+
+In this input, the final arrival is at time 258. If the CPU reaches time 258
+before process 50 is eligible, process 50 can then be selected.
+
+
+7. COMPLETION AND TURNAROUND TIME
+---------------------------------
+
+After a process runs, the code sets:
+
+completionTime = currentTime
+
+The turnaround time is:
+
+turnaroundTime = completionTime - arrivalTime
+
+The turnaround time represents the total time a process remains in the system.
+It includes both waiting time and execution time.
+
+Example for process 2:
+
+arrivalTime = 0
+burstTime = 17
+completionTime = 17
+turnaroundTime = 17 - 0 = 17
+
+
+8. WAITING TIME
+---------------
+
+Waiting time is calculated with:
+
+waitingTime = turnaroundTime - burstTime
+
+This is equivalent to:
+
+waitingTime = completionTime - arrivalTime - burstTime
+
+Example for process 2:
+
+turnaroundTime = 17
+burstTime = 17
+waitingTime = 17 - 17 = 0
+
+Example for process 1:
+
+arrivalTime = 0
+burstTime = 80
+completionTime = 1578
+turnaroundTime = 1578
+waitingTime = 1578 - 80 = 1498
+
+Process 1 waited for 1498 time units because shorter processes were scheduled
+before it.
+
+
+9. CONTEXT-SWITCH TIME
+----------------------
+
+The context-switch time is constant:
+
+SWITCH_TIME = 2
+
+After one process finishes, 2 time units are added to the simulated timeline
+before the next process is allowed to run:
+
+currentTime += switchTime
+
+This switch is not added after the final process because no new process needs
+to be loaded after the system is complete.
+
+For 50 processes:
+
+number of context switches = 50 - 1 = 49
+switch time per switch = 2
+total switch time = 49 * 2 = 98
+
+
+10. CALCULATED RESULTS
+----------------------
+
+The input contains 2321 total burst units:
+
+total execution time = 2321
+
+The output reports:
+
+total time = 2419
+average waiting time = 703.62
+CPU efficiency = 95.95%
+
+The 2419-unit timeline consists of:
+
+2321 burst units
++ 98 context-switch units
+= 2419 total units
+
+
+11. TOTAL TIME
+--------------
+
+printResults() calculates the maximum completion time:
+
+if (p.completionTime > totalTime)
+    totalTime = p.completionTime
+
+The largest completion time is 2419. It is reported as the total scheduling time.
+
+
+12. AVERAGE WAITING TIME
+------------------------
+
+The program adds all process waiting times together, then divides by the
+number of processes:
+
+averageWaitingTime = totalWaitingTime / processes.size()
+
+The result for this input is:
+
+703.62 time units
+
+
+13. CPU EFFICIENCY
+------------------
+
+CPU efficiency is calculated as:
+
+CPU efficiency =
+    total execution time /
+    (total execution time + total switch time)
+    * 100
+
+Substituting the values:
+
+2321 / (2321 + 98) * 100
+= 2321 / 2419 * 100
+= 95.95%
+
+This means approximately 95.95% of the scheduled timeline is CPU execution,
+while the remaining approximately 4.05% is context-switch overhead.
+
+This formula does not include idle time as a separate percentage. It measures
+CPU execution against CPU execution plus context-switch time.
+
+
+14. SELECTED PROCESS EXAMPLES
+-----------------------------
+
+Process 2:
+
+arrival = 0
+burst = 17
+completion = 17
+turnaround = 17
+waiting = 0
+
+This is a fast process that starts immediately and finishes near the beginning.
+
+
+Process 27:
+
+arrival = 40
+burst = 4
+completion = 45
+turnaround = 5
+waiting = 1
+
+Because it is very short, it is completed soon after it arrives.
+
+
+Process 29:
+
+arrival = 44
+burst = 152
+completion = 2419
+turnaround = 2375
+waiting = 2223
+
+Process 29 has a large burst and therefore waited through many shorter jobs.
+It is the process with the last completion time.
+
+
+Process 49:
+
+arrival = 216
+burst = 26
+completion = 328
+turnaround = 112
+waiting = 86
+
+
+Process 50:
+
+arrival = 258
+burst = 37
+completion = 546
+turnaround = 288
+waiting = 251
+
+
+15. OUTPUT FORMAT
+-----------------
+
+After scheduling is complete, printResults() prints:
+
+- Scheduling type
+- Total time
+- Average waiting time
+- CPU efficiency
+- PID
+- Service time
+- Turnaround time
+
+The process entries are printed in original PID/input order, not in actual
+scheduling execution order.
+
+The CSV-style file sfj_results.csv contains additional values:
+
+- process
+- arrival
+- service
+- completion
+- turnaround
+- waiting
+
+
+16. OVERALL BEHAVIOR
+--------------------
+
+Non-preemptive SJF tends to improve completion of short jobs. However, it can
+cause long jobs to wait behind a continuous stream of short jobs.
+
+Observed behavior from this input:
+
+- Process 29 has a 152-unit burst and a 2375-unit turnaround.
+- Process 2 has a 17-unit burst and a 17-unit turnaround.
+- The average waiting time is 703.62 units.
+- CPU efficiency is 95.95%.
+- The total scheduling timeline is 2419 units.
+
+The implementation is consistent for:
+
+- shortest eligible job selection
+- turnaround-time calculation
+- waiting-time calculation
+- context-switch accounting
+- CPU-efficiency reporting
