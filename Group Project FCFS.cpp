@@ -10,8 +10,6 @@ class Process
 public:
 	int processID;
 	//ID of the process//
-	int priority;
-	//Priority of the process//
 	int arrivalTime;
 	//Time at which the process arrives in the ready queue//
 	int burstTime;
@@ -35,18 +33,18 @@ public:
 	int waitingTime = 0;
 	//Time spent by the process in the ready queue before it starts its execution//
 
-	Process(int ID, int arrival, int rank, int burst) 
+	Process(int ID, int arrival, int burst) 
 	{
 		processID = ID;
 		arrivalTime = arrival;
-		priority = rank;
+		//priority = rank;
 		burstTime = burst;
 	}
 };
 void createProcesses(vector<Process>& processList)
 {
-	int processes = 0;
-	int arrival = 0;
+	int processID = 0;
+	int arrivaltime = 0;
 	int priority = 0;
 
 	int burst = 0;
@@ -65,12 +63,13 @@ void createProcesses(vector<Process>& processList)
 		processList.emplace_back(Process((i + 1), arrival, priority, burst));
 	}
 }
-void endProcess(Process& process, double& TAT) 
+void endProcess(Process& process, double& TAT, double& totalWT) 
 {
-	process.waitingTime = process.startTime - process.arrivalTime;
+	process.waitingTime = process.turnaroundTime - process.burstTime;
 	process.turnaroundTime = process.completionTime - process.arrivalTime;
 
 	TAT += process.turnaroundTime;
+	totalWT += process.waitingTime;
 }
 void FCFS(vector<Process> processList)
 {
@@ -79,6 +78,8 @@ void FCFS(vector<Process> processList)
 	int completed = 0;
 	bool isRunning = false;
 	double totalTAT = 0;
+	double totalWT = 0;
+	double totalExecutiontime = 0;
 
 	queue<Process> processQueue;
 
@@ -110,15 +111,8 @@ void FCFS(vector<Process> processList)
 			{
 				processQueue.front().completionTime = totalTime + 1;
 
-				endProcess(processQueue.front(), totalTAT);
+				endProcess(processQueue.front(), totalTAT, totalWT);
 
-				
-				
-
-				cout << setw(15) << "Process: " << processQueue.front().processID <<
-					setw(15) << " Start: " << processQueue.front().startTime << setw(15) << " End: " <<
-					 processQueue.front().completionTime << setw(15) << " TAT: " <<
-					 processQueue.front().turnaroundTime << endl << endl;
 				
 				
 
@@ -130,11 +124,18 @@ void FCFS(vector<Process> processList)
 			}
 		}
 		totalTime++;
+		totalExecutionTime++
 	}
 	double AverageTAT = totalTAT / processes;
-	
-	cout << "Average TAT: " << AverageTAT << endl;
-	cout << "Total Time: " << totalTime << "Time units" << endl;
+cout << "Total Time: " << totalTime << " Time units" << endl;
+cout << "Average Waiting Time: " << (totalWT) / processes << " Time units" << endl;
+cout << "CPU Efficiency: " << (totalExecutiontime / totalTime)*100 << "%" << endl;
+for (Process& process : processList)
+{
+	cout << "Process: " << process.processID << endl;
+	cout << "Service Time: " << process.burstTime << endl;
+	cout << "Turnaround Time: " << process.turnaroundTime << endl;
+}
 }
 int main()
 {
