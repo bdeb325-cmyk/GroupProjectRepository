@@ -3,6 +3,7 @@
 #include <iomanip>
 #include <vector>
 #include <queue>
+#include <fstream>
 using namespace std;
 
 class Process
@@ -43,25 +44,46 @@ public:
 };
 void createProcesses(vector<Process>& processList)
 {
-	int processID = 0;
-	int arrivaltime = 0;
+	ifstream inFile("Processes.txt");
+	int processes;
+	inFile >> processes;
+	int processID;
+	int arrivalTime;
+	int cpuTime;
+
+	cout << processes << endl;
+
+	while (inFile >> processID >> arrivalTime >> cpuTime)
+	{
+		processList.emplace_back(processID, arrivalTime, cpuTime);
+	}
+	/*
+	for (Process& process : processList) {
+		cout << process.processID << " " << process.arrivalTime << " " << process.burstTime << endl;
+	}
+	*/
+
+
+	/*
+	int processes = 0;
+	int arrival = 0;
 	int priority = 0;
 
 	int burst = 0;
 	cout << "How many Processes are there?" << endl;
 	cin >> processes;
-	for (int i = 0; i < processes; i++) 
+	for (int i = 0; i < processes; i++)
 	{
 		cout << "Process: " << i + 1 << endl;
 		cout << "What is the arrival time value?";
 		cin >> arrival;
-		cout << "What is the priotity value?";
-		cin >> priority;
 		cout << "What is the burst time value?";
 		cin >> burst;
 
 		processList.emplace_back(Process((i + 1), arrival, priority, burst));
 	}
+
+	*/
 }
 void endProcess(Process& process, double& TAT, double& totalWT) 
 {
@@ -88,11 +110,11 @@ void FCFS(vector<Process> processList)
 	cout << "First come, First Serve(in order of execution):" << endl;
 	cout << endl;
 
-	while (completed != processes)
+	while (completed < processes)
 	{
 		for (Process& process : processList) 
 		{
-			if (totalTime == process.arrivalTime && !process.inQueue) 
+			if ( process.arrivalTime <= totalTime && !process.inQueue) 
 			{
 				processQueue.push(process);
 				process.inQueue = true;
@@ -100,18 +122,19 @@ void FCFS(vector<Process> processList)
 		}
 		if (!isRunning && !processQueue.empty()) 
 		{
-			processQueue.front().startTime = totalTime;
+			processQueue.front()->startTime = static_cast<int>(totalTime);
 			isRunning = true;
 		}
 
 		if (isRunning && !processQueue.empty())
 		{
-			processQueue.front().currentTime++;
-			if (processQueue.front().currentTime == processQueue.front().burstTime)
+			Process* currentProcess = processQueue.front();
+			currentProcess->currentTime++;
+			if (currentProcess->currentTime == currentProcess->burstTime)
 			{
-				processQueue.front().completionTime = totalTime + 1;
+				currentProcess->completionTime = static_cast<int>(totalTime) + 1;
 
-				endProcess(processQueue.front(), totalTAT, totalWT);
+				endProcess(*currentProcess, totalTAT, totalWT);
 
 				
 				
