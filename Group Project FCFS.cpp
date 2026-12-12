@@ -11,6 +11,8 @@ class Process
 public:
 	int processID;
 	//ID of the process//
+	//int priority;
+	//Priority of the process//
 	int arrivalTime;
 	//Time at which the process arrives in the ready queue//
 	int burstTime;
@@ -26,7 +28,7 @@ public:
 	//The current time the process is within its execution//
 	bool inQueue = false;
 	//checks if the process is in the queue//
-	
+
 
 
 	int turnaroundTime = 0;
@@ -34,7 +36,7 @@ public:
 	int waitingTime = 0;
 	//Time spent by the process in the ready queue before it starts its execution//
 
-	Process(int ID, int arrival, int burst) 
+	Process(int ID, int arrival, int burst)
 	{
 		processID = ID;
 		arrivalTime = arrival;
@@ -85,15 +87,16 @@ void createProcesses(vector<Process>& processList)
 
 	*/
 }
-void endProcess(Process& process, double& TAT, double& totalWT) 
+void endProcess(Process& process, double& TAT, double& totalWT)
 {
-	process.waitingTime = process.turnaroundTime - process.burstTime;
 	process.turnaroundTime = process.completionTime - process.arrivalTime;
+	process.waitingTime = process.turnaroundTime - process.burstTime;
 
 	TAT += process.turnaroundTime;
 	totalWT += process.waitingTime;
+
 }
-void FCFS(vector<Process> processList)
+void FCFS(vector<Process>& processList)
 {
 	double totalTime = 0;
 	auto processes = processList.size();
@@ -103,24 +106,24 @@ void FCFS(vector<Process> processList)
 	double totalWT = 0;
 	double totalExecutiontime = 0;
 
-	queue<Process> processQueue;
+	queue<Process*> processQueue;
 
 	/* Table Header Goes Here */
 	cout << endl;
-	cout << "First come, First Serve(in order of execution):" << endl;
+	cout << "First come, First Serve(FCFS):" << endl;
 	cout << endl;
 
 	while (completed < processes)
 	{
-		for (Process& process : processList) 
+		for (Process& process : processList)
 		{
-			if ( process.arrivalTime <= totalTime && !process.inQueue) 
+			if (process.arrivalTime <= totalTime && !process.inQueue)
 			{
-				processQueue.push(process);
+				processQueue.push(&process);
 				process.inQueue = true;
 			}
 		}
-		if (!isRunning && !processQueue.empty()) 
+		if (!isRunning && !processQueue.empty())
 		{
 			processQueue.front()->startTime = static_cast<int>(totalTime);
 			isRunning = true;
@@ -136,32 +139,42 @@ void FCFS(vector<Process> processList)
 
 				endProcess(*currentProcess, totalTAT, totalWT);
 
-				
-				
+
+
+
 
 				processQueue.pop();
 
 				completed++;
 				isRunning = false;
+				if(completed < processes && !processQueue.empty())
+				{
+					totalTime += 2;
+				}
 
 			}
 		}
 		totalTime++;
-		totalExecutionTime++
+		totalExecutiontime++;
 	}
+	//This is to compensate for the +1 at the start of the process, and the +1 at the end of the process//
+	totalTime += 2;
+		
 	double AverageTAT = totalTAT / processes;
-cout << "Total Time: " << totalTime << " Time units" << endl;
-cout << "Average Waiting Time: " << (totalWT) / processes << " Time units" << endl;
-cout << "CPU Efficiency: " << (totalExecutiontime / totalTime)*100 << "%" << endl;
-for (Process& process : processList)
-{
-	cout << "Process: " << process.processID << endl;
-	cout << "Service Time: " << process.burstTime << endl;
-	cout << "Turnaround Time: " << process.turnaroundTime << endl;
-}
+	cout << "Total Time: " << totalTime << " Time units" << endl;
+	cout << "Average Waiting Time: " << (totalWT) / processes << " Time units" << endl;
+	cout << "CPU Efficiency: " << (totalExecutiontime / totalTime)*100 << "%" << endl;
+	for (Process& process : processList)
+	{
+		cout << "Process: " << process.processID << endl;
+		cout << "Service Time: " << process.burstTime << endl;
+		cout << "Turnaround Time: " << process.turnaroundTime << endl;
+	}
 }
 int main()
 {
 	vector<Process> processList;
+
+	createProcesses(processList);
 	FCFS(processList);
 }
